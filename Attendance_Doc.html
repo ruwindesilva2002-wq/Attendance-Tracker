@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Attendance Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:#f8fafc;
+    padding:18px;
+}
+
+.container{
+    max-width:720px;
+    margin:auto;
+}
+
+/* HEADER */
+
+.title-wrapper{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    margin-bottom:24px;
+    margin-top:10px;
+}
+
+.attendance-icon{
+    width:75px;
+    height:75px;
+    object-fit:contain;
+    filter:drop-shadow(0 5px 15px rgba(0,0,0,0.4));
+}
+
+.title{
+    font-size:30px;
+    font-weight:700;
+}
+
+.subtitle{
+    color:#94a3b8;
+    font-size:14px;
+    margin-top:4px;
+}
+
+/* CARDS */
+
+.card{
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:22px;
+    padding:22px;
+    margin-bottom:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.25);
+}
+
+.card h2{
+    font-size:19px;
+    margin-bottom:18px;
+}
+
+/* INPUT */
+
+.input-group{
+    margin-bottom:16px;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    color:#cbd5e1;
+    font-size:14px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border-radius:14px;
+    border:none;
+    outline:none;
+    background:#0f172a;
+    border:1px solid #334155;
+    color:white;
+    font-size:15px;
+}
+
+/* BUTTONS */
+
+.btn-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-top:8px;
+}
+
+.big-btn{
+    padding:20px;
+    border:none;
+    border-radius:18px;
+    cursor:pointer;
+    font-size:18px;
+    font-weight:600;
+    transition:0.2s;
+}
+
+.big-btn:active{
+    transform:scale(0.97);
+}
+
+.in-btn{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    color:white;
+}
+
+.out-btn{
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+    color:white;
+}
+
+.save-btn{
+    width:100%;
+    margin-top:16px;
+    padding:17px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(135deg,#8b5cf6,#7c3aed);
+    color:white;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.export-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:14px;
+}
+
+.export-btn{
+    padding:15px;
+    border:none;
+    border-radius:16px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    color:white;
+}
+
+.pdf-btn{
+    background:linear-gradient(135deg,#ef4444,#dc2626);
+}
+
+.excel-btn{
+    background:linear-gradient(135deg,#10b981,#059669);
+}
+
+/* HISTORY */
+
+.history-item{
+    background:#0f172a;
+    border:1px solid #334155;
+    padding:18px;
+    border-radius:18px;
+    margin-bottom:14px;
+}
+
+.history-date{
+    font-size:17px;
+    font-weight:600;
+    margin-bottom:10px;
+}
+
+.time{
+    color:#e2e8f0;
+    margin-bottom:6px;
+    font-size:14px;
+}
+
+.actions{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+}
+
+.action-btn{
+    flex:1;
+    padding:11px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.edit-btn{
+    background:#334155;
+    color:white;
+}
+
+.delete-btn{
+    background:#ef4444;
+    color:white;
+}
+
+.empty{
+    text-align:center;
+    padding:24px;
+    color:#94a3b8;
+}
+
+/* POPUP */
+
+.popup{
+    position:fixed;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#22c55e;
+    color:white;
+    padding:14px 22px;
+    border-radius:14px;
+    font-weight:600;
+    display:none;
+    z-index:999;
+    box-shadow:0 10px 25px rgba(0,0,0,0.35);
+}
+
+/* FOOTER */
+
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:#64748b;
+    font-size:13px;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+    .btn-grid,
+    .export-grid{
+        grid-template-columns:1fr;
+    }
+
+    .title{
+        font-size:24px;
+    }
+
+    .attendance-icon{
+        width:60px;
+        height:60px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="popup" id="popup"></div>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="title-wrapper">
+
+        <img
+        src="https://cdn-icons-png.flaticon.com/512/12691/12691845.png"
+        class="attendance-icon"
+        alt="Attendance Icon">
+
+        <div>
+
+            <div class="title">
+                📅 Attendance Tracker
+            </div>
+
+            <div class="subtitle">
+                ✨ Simple • Fast • Reliable
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ATTENDANCE -->
+
+    <div class="card">
+
+        <h2>🕒 Mark Attendance</h2>
+
+        <div class="input-group">
+
+            <label>📆 Date</label>
+
+            <input type="date" id="date">
+
+        </div>
+
+        <div class="btn-grid">
+
+            <button class="big-btn in-btn" onclick="markIn()">
+                🟢 Mark In
+            </button>
+
+            <button class="big-btn out-btn" onclick="markOut()">
+                🔵 Mark Out
+            </button>
+
+        </div>
+
+        <button class="save-btn" onclick="saveAttendance()">
+            💾 Save Attendance
+        </button>
+
+        <div class="export-grid">
+
+            <button class="export-btn pdf-btn" onclick="exportPDF()">
+                📄 Export PDF
+            </button>
+
+            <button class="export-btn excel-btn" onclick="exportExcel()">
+                📊 Export Excel
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <div class="card">
+
+        <h2>🔍 Search Attendance</h2>
+
+        <input type="date" id="searchDate" onchange="renderAttendance()">
+
+    </div>
+
+    <!-- HISTORY -->
+
+    <div class="card">
+
+        <h2>📚 Attendance History</h2>
+
+        <div id="attendanceList"></div>
+
+    </div>
+
+    <div class="footer">
+        🌟 Personal Attendance Logging System
+    </div>
+
+</div>
+
+<script>
+
+let attendanceData =
+JSON.parse(localStorage.getItem("attendanceData")) || [];
+
+let currentInTime = "";
+let currentOutTime = "";
+
+let editIndex = null;
+
+// Auto Current Date
+document.getElementById("date").value =
+new Date().toISOString().split("T")[0];
+
+// Current Time
+function getCurrentTime(){
+
+    const now = new Date();
+
+    return now.toLocaleTimeString([],{
+        hour:'2-digit',
+        minute:'2-digit'
+    });
+
+}
+
+// Popup
+function showPopup(text){
+
+    const popup = document.getElementById("popup");
+
+    popup.innerText = text;
+
+    popup.style.display = "block";
+
+    setTimeout(()=>{
+        popup.style.display = "none";
+    },2000);
+
+}
+
+// Mark In
+function markIn(){
+
+    currentInTime = getCurrentTime();
+
+    showPopup("🟢 In Time Marked : " + currentInTime);
+
+}
+
+// Mark Out
+function markOut(){
+
+    currentOutTime = getCurrentTime();
+
+    showPopup("🔵 Out Time Marked : " + currentOutTime);
+
+}
+
+// Save Attendance
+function saveAttendance(){
+
+    const date = document.getElementById("date").value;
+
+    if(!date){
+
+        alert("Please select a date");
+        return;
+
+    }
+
+    const entry = {
+
+        date:date,
+        inTime:currentInTime || "-",
+        outTime:currentOutTime || "-"
+
+    };
+
+    if(editIndex !== null){
+
+        attendanceData[editIndex] = entry;
+        editIndex = null;
+
+    }else{
+
+        attendanceData.unshift(entry);
+
+    }
+
+    localStorage.setItem(
+        "attendanceData",
+        JSON.stringify(attendanceData)
+    );
+
+    currentInTime = "";
+    currentOutTime = "";
+
+    showPopup("✅ Attendance Saved");
+
+    renderAttendance();
+
+}
+
+// Render Attendance
+function renderAttendance(){
+
+    const list = document.getElementById("attendanceList");
+
+    const searchDate =
+    document.getElementById("searchDate").value;
+
+    list.innerHTML = "";
+
+    let filtered = attendanceData;
+
+    if(searchDate){
+
+        filtered = attendanceData.filter(
+            item => item.date === searchDate
+        );
+
+    }
+
+    if(filtered.length === 0){
+
+        list.innerHTML = `
+        <div class="empty">
+            📭 No attendance records found
+        </div>
+        `;
+
+        return;
+
+    }
+
+    filtered.forEach((item,index)=>{
+
+        list.innerHTML += `
+
+        <div class="history-item">
+
+            <div class="history-date">
+                📆 ${item.date}
+            </div>
+
+            <div class="time">
+                🟢 In Time : ${item.inTime}
+            </div>
+
+            <div class="time">
+                🔵 Out Time : ${item.outTime}
+            </div>
+
+            <div class="actions">
+
+                <button
+                class="action-btn edit-btn"
+                onclick="editAttendance(${index})">
+                ✏️ Edit
+                </button>
+
+                <button
+                class="action-btn delete-btn"
+                onclick="deleteAttendance(${index})">
+                🗑 Delete
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+}
+
+// Edit
+function editAttendance(index){
+
+    const item = attendanceData[index];
+
+    document.getElementById("date").value = item.date;
+
+    currentInTime = item.inTime;
+    currentOutTime = item.outTime;
+
+    editIndex = index;
+
+    window.scrollTo({
+        top:0,
+        behavior:'smooth'
+    });
+
+    showPopup("✏️ Editing Attendance");
+
+}
+
+// Delete
+function deleteAttendance(index){
+
+    if(confirm("Delete this attendance record?")){
+
+        attendanceData.splice(index,1);
+
+        localStorage.setItem(
+            "attendanceData",
+            JSON.stringify(attendanceData)
+        );
+
+        renderAttendance();
+
+    }
+
+}
+
+// Export PDF
+async function exportPDF(){
+
+    if(attendanceData.length === 0){
+
+        alert("No attendance data available");
+        return;
+
+    }
+
+    const { jsPDF } = window.jspdf;
+
+    const doc = new jsPDF();
+
+    doc.setFontSize(20);
+    doc.text("Attendance Records",20,20);
+
+    let y = 35;
+
+    attendanceData.forEach((item,index)=>{
+
+        doc.setFontSize(12);
+
+        doc.text(
+            `${index+1}. Date : ${item.date}`,
+            20,
+            y
+        );
+
+        y += 8;
+
+        doc.text(
+            `In Time : ${item.inTime}`,
+            25,
+            y
+        );
+
+        y += 8;
+
+        doc.text(
+            `Out Time : ${item.outTime}`,
+            25,
+            y
+        );
+
+        y += 14;
+
+        if(y > 270){
+
+            doc.addPage();
+            y = 20;
+
+        }
+
+    });
+
+    doc.save("attendance_records.pdf");
+
+}
+
+// Export Excel
+function exportExcel(){
+
+    if(attendanceData.length === 0){
+
+        alert("No attendance data available");
+        return;
+
+    }
+
+    const worksheet =
+    XLSX.utils.json_to_sheet(attendanceData);
+
+    const workbook =
+    XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Attendance"
+    );
+
+    XLSX.writeFile(
+        workbook,
+        "attendance_records.xlsx"
+    );
+
+}
+
+// Initial Render
+renderAttendance();
+
+</script>
+
+</body>
+</html>
